@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% block title %}Recruiter Dashboard | CampusHire{% endblock %}
+{% block content %}
+<div class="space-y-6">
+    <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-bold">{% if company %}{{ company.name }}{% else %}Recruiter Dashboard{% endif %}</h1>
+            <p class="text-sm text-base-content/60">Manage job drives, review top-matched applicants, and schedule interviews.</p>
+        </div>
+        <div class="flex gap-2">
+            <a href="{% url 'company_register' %}" class="btn btn-sm btn-outline rounded-xl">Company Profile</a>
+            <a href="{% url 'job_create' %}" class="uv-btn-primary uv-btn-sm">+ Post Job</a>
+        </div>
+    </div>
+
+    {% if not company %}
+    <div class="alert alert-info rounded-xl text-sm">
+        <span>Please register your company profile to get verified by the placement cell.</span>
+        <a href="{% url 'company_register' %}" class="btn btn-xs btn-primary">Register Company</a>
+    </div>
+    {% elif not company.is_approved %}
+    <div class="alert alert-warning rounded-xl text-sm">
+        <span><strong>Pending Approval:</strong> Your company is currently awaiting placement admin approval.</span>
+    </div>
+    {% endif %}
+
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="uv-stat-card bg-base-100 border border-base-300 rounded-xl p-5">
+            <span class="text-xs text-base-content/60">Total Jobs Posted</span>
+            <p class="text-2xl font-bold mt-1">{{ stats.total_jobs }}</p>
+        </div>
+        <div class="uv-stat-card bg-base-100 border border-base-300 rounded-xl p-5">
+            <span class="text-xs text-base-content/60">Active Openings</span>
+            <p class="text-2xl font-bold text-indigo-600 mt-1">{{ stats.active_jobs }}</p>
+        </div>
+        <div class="uv-stat-card bg-base-100 border border-base-300 rounded-xl p-5">
+            <span class="text-xs text-base-content/60">Total Applicants</span>
+            <p class="text-2xl font-bold mt-1">{{ stats.total_applicants }}</p>
+        </div>
+        <div class="uv-stat-card bg-base-100 border border-base-300 rounded-xl p-5">
+            <span class="text-xs text-base-content/60">Selection Rate</span>
+            <p class="text-2xl font-bold text-emerald-600 mt-1">{{ stats.selection_rate }}%</p>
+        </div>
+    </div>
+
+    <div class="bg-base-100 border border-base-300 rounded-xl overflow-x-auto">
+        <div class="p-5 border-b border-base-200 flex justify-between items-center">
+            <h2 class="font-bold text-base">Your Job Postings</h2>
+        </div>
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Role</th>
+                    <th>Type</th>
+                    <th>Deadline</th>
+                    <th>Applicants</th>
+                    <th>Status</th>
+                    <th class="text-right">Manage</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for job in jobs %}
+                <tr>
+                    <td class="font-semibold"><a href="{% url 'job_detail' job.pk %}" class="hover:text-indigo-600">{{ job.title }}</a></td>
+                    <td class="text-xs">{{ job.get_job_type_display }}</td>
+                    <td class="text-xs">{{ job.deadline|date:"d M Y" }}</td>
+                    <td><span class="badge badge-ghost">{{ job.applications.count }}</span></td>
+                    <td><span class="badge {% if job.status == 'OPEN' %}badge-success text-white{% else %}badge-ghost{% endif %}">{{ job.get_status_display }}</span></td>
+                    <td class="text-right space-x-1">
+                        <a href="{% url 'job_applicants' job.pk %}" class="btn btn-xs bg-indigo-600 text-white border-none">Applicants</a>
+                        <a href="{% url 'job_edit' job.pk %}" class="btn btn-xs btn-outline">Edit</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" class="text-center py-6 text-base-content/60">No jobs posted yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

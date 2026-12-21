@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+    body { font-family: Times, serif; color: #111; font-size: 11pt; line-height: 1.4; }
+    .header { text-align: center; border-bottom: 1.5px solid #111; padding-bottom: 8px; margin-bottom: 14px; }
+    h1 { margin: 0; font-size: 20pt; }
+    h2 { font-size: 11pt; text-transform: uppercase; border-bottom: 1px solid #999; margin-top: 14px; }
+</style>
+</head>
+<body>
+    <div class="header">
+        <h1>{{ profile.full_name }}</h1>
+        <div>{{ profile.roll_number }} • {{ profile.get_branch_display }} • CGPA: {{ profile.cgpa }}/10 • Batch {{ profile.graduation_year }}</div>
+        <div>{{ profile.user.email }} {% if profile.user.phone %}• {{ profile.user.phone }}{% endif %}</div>
+    </div>
+    {% if profile.bio %}<h2>Objective</h2><p>{{ profile.bio }}</p>{% endif %}
+    <h2>Skills</h2>
+    <p>{% for s in profile.skills.all %}{{ s.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
+    <h2>Projects</h2>
+    {% for p in profile.projects %}
+    <p><strong>{{ p.title }}</strong> [{{ p.tech }}] — {{ p.description }}</p>
+    {% endfor %}
+</body>
+</html>

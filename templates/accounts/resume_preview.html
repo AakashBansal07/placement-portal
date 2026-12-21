@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% block title %}Resume Preview | CampusHire{% endblock %}
+{% block content %}
+<div class="max-w-4xl mx-auto space-y-6">
+    <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-bold">Resume Builder & Preview</h1>
+            <p class="text-sm text-base-content/60">Auto-generated from your verified placement profile.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+            <a href="?style=modern" class="btn btn-sm rounded-xl {% if style == 'modern' %}bg-indigo-600 text-white{% else %}btn-outline{% endif %}">Modern</a>
+            <a href="?style=classic" class="btn btn-sm rounded-xl {% if style == 'classic' %}bg-indigo-600 text-white{% else %}btn-outline{% endif %}">Classic</a>
+            <a href="{% url 'resume_download' %}?style={{ style }}" class="btn btn-sm rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white border-none gap-1.5">
+                <i data-lucide="download" class="w-4 h-4"></i> Download Generated PDF
+            </a>
+            {% if profile.resume %}
+            <a href="{{ profile.resume.url }}" target="_blank" class="btn btn-sm btn-outline rounded-xl">Uploaded PDF</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="bg-white text-slate-900 border border-base-300 rounded-xl p-8 md:p-12 shadow-sm">
+        <div class="{% if style == 'modern' %}border-l-4 border-indigo-600 pl-4{% else %}text-center border-b pb-4{% endif %}">
+            <h2 class="text-2xl font-bold">{{ profile.full_name }}</h2>
+            <p class="text-sm text-slate-600 mt-1">
+                {{ profile.roll_number }} • {{ profile.get_branch_display }} (Batch {{ profile.graduation_year }}) • CGPA: {{ profile.cgpa }}/10
+            </p>
+            <p class="text-xs text-slate-500 mt-1">
+                {{ profile.user.email }} {% if profile.user.phone %}• {{ profile.user.phone }}{% endif %}
+                {% if profile.github_url %}• {{ profile.github_url }}{% endif %}
+                {% if profile.linkedin_url %}• {{ profile.linkedin_url }}{% endif %}
+            </p>
+        </div>
+
+        {% if profile.bio %}
+        <div class="mt-6">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-indigo-600 mb-1">Summary</h3>
+            <p class="text-sm text-slate-700">{{ profile.bio }}</p>
+        </div>
+        {% endif %}
+
+        <div class="mt-6">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-indigo-600 mb-2">Technical Skills</h3>
+            <div class="flex flex-wrap gap-2">
+                {% for skill in profile.skills.all %}
+                <span class="px-2.5 py-1 bg-slate-100 text-slate-800 rounded text-xs font-medium">{{ skill.name }}</span>
+                {% empty %}
+                <span class="text-xs text-slate-500">No skills added yet.</span>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="mt-6">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-indigo-600 mb-2">Projects</h3>
+            <div class="space-y-3">
+                {% for proj in profile.projects %}
+                <div>
+                    <p class="font-semibold text-sm">{{ proj.title }} <span class="text-xs font-normal text-slate-500">({{ proj.tech }})</span></p>
+                    <p class="text-xs text-slate-700 mt-0.5">{{ proj.description }}</p>
+                </div>
+                {% empty %}
+                <p class="text-xs text-slate-500">No projects listed yet.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

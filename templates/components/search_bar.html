@@ -1,0 +1,15 @@
+<form action="{% url 'job_list' %}" method="get" class="flex flex-col sm:flex-row gap-3 w-full max-w-2xl">
+    <div class="uv-search-wrapper">
+        <input
+            type="text"
+            name="q"
+            value="{{ request.GET.q|default:'' }}"
+            placeholder="Search roles, companies, or skills..."
+            class="uv-search-input"
+        />
+        <i data-lucide="search" class="uv-search-icon w-4 h-4"></i>
+    </div>
+    <button type="submit" class="uv-btn-primary shrink-0">
+        Search Jobs
+    </button>
+</form>

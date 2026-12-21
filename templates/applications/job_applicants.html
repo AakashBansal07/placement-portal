@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% block title %}Applicants: {{ job.title }} | CampusHire{% endblock %}
+{% block content %}
+<div class="space-y-6" x-data="{ drawerOpen: false, selected: {} }">
+    <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+            <a href="{% url 'job_detail' job.pk %}" class="text-xs text-indigo-600 hover:underline">← Back to Job</a>
+            <h1 class="text-2xl font-bold mt-1">Applicants for {{ job.title }}</h1>
+            <p class="text-sm text-base-content/60">Sorted by highest skill-match score.</p>
+        </div>
+        <a href="{% url 'export_applicants_csv' job.pk %}" class="btn btn-sm btn-outline rounded-xl gap-1.5">
+            <i data-lucide="download" class="w-4 h-4"></i> Export CSV
+        </a>
+    </div>
+
+    {% if applicants %}
+    <div class="bg-base-100 border border-base-300 rounded-xl overflow-x-auto">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Candidate</th>
+                    <th>Academics</th>
+                    <th>Match Score</th>
+                    <th>Status</th>
+                    <th>Remarks</th>
+                    <th class="text-right">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for app in applicants %}
+                    {% include 'applications/partials/applicant_row.html' with app=app %}
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        {% include 'components/empty_state.html' with icon='users' title='No applicants yet' message='Students matching your eligibility criteria will appear here once they apply.' %}
+    {% endif %}
+
+    <!-- Student Summary Drawer Modal -->
+    <div x-show="drawerOpen" class="fixed inset-0 bg-black/50 z-50 flex justify-end" style="display:none;">
+        <div @click.away="drawerOpen = false" class="bg-base-100 w-full max-w-md h-full p-6 overflow-y-auto shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-base-300 pb-3">
+                <h3 class="font-bold text-lg" x-text="selected.name"></h3>
+                <button @click="drawerOpen = false" class="btn btn-ghost btn-sm">✕</button>
+            </div>
+            <div class="text-sm space-y-2">
+                <p><strong>Roll No:</strong> <span x-text="selected.roll"></span></p>
+                <p><strong>Branch:</strong> <span x-text="selected.branch"></span></p>
+                <p><strong>CGPA:</strong> <span x-text="selected.cgpa"></span> | <strong>Backlogs:</strong> <span x-text="selected.backlogs"></span></p>
+                <p><strong>Email:</strong> <span x-text="selected.email"></span></p>
+                <p><strong>Skills:</strong> <span x-text="selected.skills"></span></p>
+                <div class="p-3 rounded-xl bg-base-200/70 text-xs">
+                    <strong>Cover Note:</strong>
+                    <p class="mt-1" x-text="selected.cover || 'No cover note provided.'"></p>
+                </div>
+                <template x-if="selected.resume">
+                    <a :href="selected.resume" target="_blank" class="btn btn-sm bg-indigo-600 text-white border-none rounded-xl w-full mt-2">
+                        Open Uploaded Resume PDF
+                    </a>
+                </template>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

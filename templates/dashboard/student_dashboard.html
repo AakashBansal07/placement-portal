@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% block title %}Student Dashboard | CampusHire{% endblock %}
+{% block content %}
+<div class="space-y-6">
+    <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-bold">Welcome, {{ student.full_name }}</h1>
+            <p class="text-sm text-base-content/60">{{ student.roll_number }} • {{ student.get_branch_display }} • CGPA {{ student.cgpa }}</p>
+        </div>
+        <div class="flex gap-2">
+            <a href="{% url 'profile_edit' %}" class="btn btn-sm btn-outline rounded-xl">Edit Profile ({{ student.completeness }}%)</a>
+            <a href="{% url 'job_list' %}" class="uv-btn-primary uv-btn-sm">Browse Jobs</a>
+        </div>
+    </div>
+
+    <!-- Stat Cards -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="uv-stat-card bg-base-100 border border-base-300 rounded-xl p-5">
+            <span class="text-xs text-base-content/60">Applications Sent</span>
+            <p class="text-2xl font-bold mt-1">{{ stats.total_applied }}</p>
+        </div>
+        <div class="uv-stat-card bg-base-100 border border-base-300 rounded-xl p-5">
+            <span class="text-xs text-base-content/60">Shortlisted</span>
+            <p class="text-2xl font-bold text-amber-600 mt-1">{{ stats.shortlisted }}</p>
+        </div>
+        <div class="uv-stat-card bg-base-100 border border-base-300 rounded-xl p-5">
+            <span class="text-xs text-base-content/60">Interviews</span>
+            <p class="text-2xl font-bold text-indigo-600 mt-1">{{ stats.interviews }}</p>
+        </div>
+        <div class="uv-stat-card bg-base-100 border border-base-300 rounded-xl p-5">
+            <span class="text-xs text-base-content/60">Offers / Selected</span>
+            <p class="text-2xl font-bold text-emerald-600 mt-1">{{ stats.selected }}</p>
+        </div>
+    </div>
+
+    <div class="grid lg:grid-cols-3 gap-6">
+        <!-- Recommended Jobs -->
+        <div class="lg:col-span-2 space-y-4">
+            <div class="flex items-center justify-between">
+                <h2 class="font-bold text-lg">Top Recommended Eligible Jobs</h2>
+                <a href="{% url 'job_list' %}?sort=match" class="text-xs text-indigo-600 hover:underline">See all →</a>
+            </div>
+            <div class="grid sm:grid-cols-2 gap-4">
+                {% for job, score in recommended %}
+                <div class="uv-job-card p-4 space-y-2">
+                    <div class="flex justify-between items-start gap-2">
+                        <a href="{% url 'job_detail' job.pk %}" class="font-semibold text-sm hover:text-indigo-600">{{ job.title }}</a>
+                        {% include 'components/match_badge.html' with score=score %}
+                    </div>
+                    <p class="text-xs text-base-content/60">{{ job.company.name }} • {{ job.location }}</p>
+                    <div class="pt-2 flex justify-between items-center text-xs">
+                        <span>Deadline: {{ job.deadline|date:"d M" }}</span>
+                        <a href="{% url 'job_detail' job.pk %}" class="text-indigo-600 font-medium">Apply →</a>
+                    </div>
+                </div>
+                {% empty %}
+                <p class="text-sm text-base-content/60">No eligible jobs matching your profile yet.</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Upcoming Interviews -->
+        <div class="bg-base-100 border border-base-300 rounded-xl p-5 space-y-4">
+            <h2 class="font-bold text-base">Upcoming Interviews</h2>
+            {% for iv in upcoming_interviews %}
+            <div class="p-3 rounded-xl bg-base-200/60 text-xs space-y-1">
+                <p class="font-semibold text-sm">{{ iv.application.job.title }}</p>
+                <p class="text-base-content/70">{{ iv.application.job.company.name }}</p>
+                <p class="text-indigo-600 font-medium">{{ iv.scheduled_at|date:"d M Y, h:i A" }} ({{ iv.get_mode_display }})</p>
+            </div>
+            {% empty %}
+            <p class="text-xs text-base-content/60">No upcoming interviews scheduled.</p>
+            {% endfor %}
+            <a href="{% url 'interview_calendar' %}" class="btn btn-xs btn-outline w-full rounded-xl">Open Full Calendar</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

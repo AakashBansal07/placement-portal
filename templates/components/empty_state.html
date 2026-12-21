@@ -1,0 +1,12 @@
+<div class="bg-base-100 border border-base-300 rounded-xl p-10 text-center flex flex-col items-center justify-center">
+    <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mb-3">
+        <i data-lucide="{{ icon|default:'inbox' }}" class="w-6 h-6"></i>
+    </div>
+    <h3 class="font-semibold text-lg">{{ title }}</h3>
+    <p class="text-sm text-base-content/60 max-w-md mt-1">{{ message }}</p>
+    {% if cta_url %}
+    <a href="{{ cta_url }}" class="btn btn-primary btn-sm rounded-xl mt-4 bg-indigo-600 hover:bg-indigo-700 border-none text-white">
+        {{ cta_label }}
+    </a>
+    {% endif %}
+</div>

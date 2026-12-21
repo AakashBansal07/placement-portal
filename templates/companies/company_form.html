@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% load widget_tweaks %}
+{% block title %}Company Profile | CampusHire{% endblock %}
+{% block content %}
+<div class="max-w-2xl mx-auto space-y-6">
+    <div>
+        <h1 class="text-2xl font-bold">Company Registration & Profile</h1>
+        <p class="text-sm text-base-content/60">Complete your company details for placement cell verification.</p>
+    </div>
+
+    {% if company and not company.is_approved %}
+    <div class="alert alert-warning rounded-xl text-sm">
+        <i data-lucide="clock" class="w-5 h-5"></i>
+        <span><strong>Pending Approval:</strong> Your company profile is under review by the Placement Admin. You can post jobs once approved.</span>
+    </div>
+    {% endif %}
+
+    <form method="post" enctype="multipart/form-data" class="bg-base-100 border border-base-300 rounded-xl p-6 space-y-4">
+        {% csrf_token %}
+        <div>
+            <label class="label text-sm font-medium">Company Name</label>
+            {% render_field form.name class="input input-bordered w-full rounded-xl" %}
+        </div>
+        <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+                <label class="label text-sm font-medium">Industry</label>
+                {% render_field form.industry class="input input-bordered w-full rounded-xl" placeholder="e.g. FinTech, Cloud SaaS" %}
+            </div>
+            <div>
+                <label class="label text-sm font-medium">Headquarters / Location</label>
+                {% render_field form.location class="input input-bordered w-full rounded-xl" placeholder="e.g. Bengaluru" %}
+            </div>
+        </div>
+        <div>
+            <label class="label text-sm font-medium">Website URL</label>
+            {% render_field form.website class="input input-bordered w-full rounded-xl" %}
+        </div>
+        <div>
+            <label class="label text-sm font-medium">Company Logo</label>
+            {% render_field form.logo class="file-input file-input-bordered w-full rounded-xl" %}
+        </div>
+        <div>
+            <label class="label text-sm font-medium">About Company</label>
+            {% render_field form.description class="textarea textarea-bordered w-full rounded-xl" %}
+        </div>
+        <button type="submit" class="btn w-full rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white border-none">
+            Save Company Profile
+        </button>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,8 @@
+<span class="badge font-medium px-2.5 py-2.5 rounded-lg
+    {% if status == 'SELECTED' %}badge-success text-white
+    {% elif status == 'INTERVIEW' %}badge-info text-white
+    {% elif status == 'SHORTLISTED' %}badge-warning
+    {% elif status == 'REJECTED' %}badge-error text-white
+    {% else %}badge-ghost{% endif %}">
+    {{ label }}
+</span>

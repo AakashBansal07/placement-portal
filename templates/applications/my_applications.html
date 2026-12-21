@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% block title %}My Applications | CampusHire{% endblock %}
+{% block content %}
+<div class="space-y-6">
+    <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-bold">My Applications</h1>
+            <p class="text-sm text-base-content/60">Track real-time hiring progress and status timelines.</p>
+        </div>
+        <div class="flex flex-wrap gap-1.5">
+            <a href="{% url 'my_applications' %}" class="btn btn-xs rounded-lg {% if not status_filter %}bg-indigo-600 text-white{% else %}btn-ghost{% endif %}">All</a>
+            {% for val, lbl in status_choices %}
+            <a href="?status={{ val }}" class="btn btn-xs rounded-lg {% if status_filter == val %}bg-indigo-600 text-white{% else %}btn-ghost{% endif %}">{{ lbl }}</a>
+            {% endfor %}
+        </div>
+    </div>
+
+    {% if applications %}
+    <div class="space-y-4">
+        {% for app in applications %}
+        <div class="bg-base-100 border border-base-300 rounded-xl p-5">
+            <div class="flex flex-wrap items-start justify-between gap-4">
+                <div>
+                    <a href="{% url 'job_detail' app.job.pk %}" class="font-bold text-lg hover:text-indigo-600">{{ app.job.title }}</a>
+                    <p class="text-sm text-base-content/60">{{ app.job.company.name }} • Applied {{ app.applied_at|date:"d M Y" }}</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    {% include 'components/match_badge.html' with score=app.match_score %}
+                    {% include 'components/status_badge.html' with status=app.status label=app.get_status_display %}
+                </div>
+            </div>
+
+            {% if app.remarks %}
+            <div class="mt-3 p-3 rounded-lg bg-base-200/70 text-xs">
+                <strong>Recruiter Note:</strong> {{ app.remarks }}
+            </div>
+            {% endif %}
+
+            <!-- Status Timeline -->
+            <div class="mt-4 pt-4 border-t border-base-200 flex flex-wrap items-center justify-between gap-4">
+                <ul class="steps steps-horizontal text-xs">
+                    {% for log in app.status_logs.all %}
+                    <li class="step step-primary">
+                        <span>{{ log.new_status }} <span class="text-[10px] opacity-60">({{ log.changed_at|date:"d M" }})</span></span>
+                    </li>
+                    {% endfor %}
+                </ul>
+
+                {% if app.status == 'APPLIED' %}
+                <form method="post" action="{% url 'withdraw_application' app.pk %}" onsubmit="return confirm('Withdraw this application?');">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-xs btn-outline btn-error rounded-lg">Withdraw</button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+        {% include 'components/empty_state.html' with icon='send' title='No applications yet' message='Browse eligible jobs and apply in one click to start tracking your progress.' cta_url='/jobs/' cta_label='Browse Jobs' %}
+    {% endif %}
+</div>
+{% endblock %}

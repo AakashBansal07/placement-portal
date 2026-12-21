@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+    body { font-family: Helvetica, Arial, sans-serif; color: #1e293b; font-size: 11pt; line-height: 1.45; }
+    .header { border-left: 4px solid #4F46E5; padding-left: 12px; margin-bottom: 18px; }
+    h1 { margin: 0; font-size: 20pt; color: #0f172a; }
+    .sub { color: #475569; font-size: 10pt; margin-top: 4px; }
+    h2 { font-size: 11pt; text-transform: uppercase; color: #4F46E5; border-bottom: 1px solid #e2e8f0; padding-bottom: 3px; margin-top: 16px; }
+    .skill { display: inline-block; background: #f1f5f9; padding: 3px 8px; margin: 2px; border-radius: 4px; font-size: 9.5pt; }
+    .proj { margin-bottom: 10px; }
+</style>
+</head>
+<body>
+    <div class="header">
+        <h1>{{ profile.full_name }}</h1>
+        <div class="sub">{{ profile.roll_number }} | {{ profile.get_branch_display }} | Batch {{ profile.graduation_year }} | CGPA: {{ profile.cgpa }}/10</div>
+        <div class="sub">{{ profile.user.email }} {% if profile.user.phone %}| {{ profile.user.phone }}{% endif %}</div>
+    </div>
+    {% if profile.bio %}
+    <h2>Summary</h2>
+    <p>{{ profile.bio }}</p>
+    {% endif %}
+    <h2>Technical Skills</h2>
+    <div>
+        {% for s in profile.skills.all %}<span class="skill">{{ s.name }}</span>{% endfor %}
+    </div>
+    <h2>Projects</h2>
+    {% for p in profile.projects %}
+    <div class="proj">
+        <strong>{{ p.title }}</strong> <em>({{ p.tech }})</em><br>
+        <span>{{ p.description }}</span>
+    </div>
+    {% endfor %}
+</body>
+</html>

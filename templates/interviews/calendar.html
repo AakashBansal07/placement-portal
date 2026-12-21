@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% block title %}Interview Calendar | CampusHire{% endblock %}
+{% block extra_head %}
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
+{% endblock %}
+{% block content %}
+<div class="space-y-6" x-data="{ modalOpen: false, ev: {} }">
+    <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-bold">Interview Schedule</h1>
+            <p class="text-sm text-base-content/60">Indigo = Online • Emerald = On-Campus / Offline. Click any event for details.</p>
+        </div>
+    </div>
+
+    <div class="bg-base-100 border border-base-300 rounded-xl p-4 md:p-6">
+        <div id="calendar"></div>
+    </div>
+
+    <!-- Event Detail Modal -->
+    <div x-show="modalOpen" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4" style="display:none;">
+        <div @click.away="modalOpen = false" class="bg-base-100 rounded-2xl p-6 max-w-md w-full shadow-xl space-y-3">
+            <div class="flex justify-between items-start">
+                <h3 class="font-bold text-lg" x-text="ev.job"></h3>
+                <button @click="modalOpen = false" class="btn btn-ghost btn-xs">✕</button>
+            </div>
+            <p class="text-sm"><strong>Company:</strong> <span x-text="ev.company"></span></p>
+            <p class="text-sm"><strong>Candidate:</strong> <span x-text="ev.student"></span></p>
+            <p class="text-sm"><strong>Time:</strong> <span x-text="ev.start"></span></p>
+            <p class="text-sm"><strong>Mode:</strong> <span x-text="ev.mode"></span></p>
+            <p class="text-sm"><strong>Link / Venue:</strong> <span x-text="ev.venue" class="text-indigo-600 break-all"></span></p>
+            <p class="text-xs text-base-content/70" x-show="ev.notes"><strong>Notes:</strong> <span x-text="ev.notes"></span></p>
+            <div class="pt-3 flex justify-end gap-2">
+                <a :href="ev.ics_url" class="btn btn-sm btn-outline rounded-xl">Download .ics</a>
+                <button @click="modalOpen = false" class="btn btn-sm bg-indigo-600 text-white border-none rounded-xl">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const calendarEl = document.getElementById('calendar');
+    const calendar = new FullCalendar.Calendar(calendarEl, {
+        initialView: 'dayGridMonth',
+        headerToolbar: {
+            left: 'prev,next today',
+            center: 'title',
+            right: 'dayGridMonth,timeGridWeek,listWeek'
+        },
+        events: "{% url 'interview_events' %}",
+        eventClick: function(info) {
+            const p = info.event.extendedProps;
+            const root = document.querySelector('[x-data]');
+            if (root && root.__x) {
+                root.__x.$data.ev = {
+                    job: p.job,
+                    company: p.company,
+                    student: p.student,
+                    start: info.event.start.toLocaleString(),
+                    mode: p.mode,
+                    venue: p.venue,
+                    notes: p.notes,
+                    ics_url: p.ics_url
+                };
+                root.__x.$data.modalOpen = true;
+            } else {
+                alert(`${p.job} (${p.company})
+Mode: ${p.mode}
+Venue/Link: ${p.venue}`);
+            }
+        }
+    });
+    calendar.render();
+});
+</script>
+{% endblock %}

@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+{% load widget_tweaks %}
+{% block title %}{% if is_edit %}Edit Job{% else %}Post a Job{% endif %} | CampusHire{% endblock %}
+{% block content %}
+<div class="max-w-3xl mx-auto space-y-6">
+    <div>
+        <h1 class="text-2xl font-bold">{% if is_edit %}Edit Job Opening{% else %}Post a New Job / Internship{% endif %}</h1>
+        <p class="text-sm text-base-content/60">Define eligibility criteria and required skills for automated student matching.</p>
+    </div>
+
+    <form method="post" class="bg-base-100 border border-base-300 rounded-xl p-6 space-y-5">
+        {% csrf_token %}
+        <div class="grid sm:grid-cols-2 gap-4">
+            <div class="sm:col-span-2">
+                <label class="label text-sm font-medium">Job Title</label>
+                {% render_field form.title class="input input-bordered w-full rounded-xl" placeholder="e.g. Software Development Engineer" %}
+            </div>
+            <div>
+                <label class="label text-sm font-medium">Opportunity Type</label>
+                {% render_field form.job_type class="select select-bordered w-full rounded-xl" %}
+            </div>
+            <div>
+                <label class="label text-sm font-medium">Location</label>
+                {% render_field form.location class="input input-bordered w-full rounded-xl" placeholder="e.g. Bengaluru" %}
+            </div>
+            <div>
+                <label class="label text-sm font-medium">Min Package (LPA) / Stipend</label>
+                {% render_field form.salary_min class="input input-bordered w-full rounded-xl" step="0.01" %}
+            </div>
+            <div>
+                <label class="label text-sm font-medium">Max Package (LPA) / Stipend</label>
+                {% render_field form.salary_max class="input input-bordered w-full rounded-xl" step="0.01" %}
+            </div>
+            <div>
+                <label class="label text-sm font-medium">Minimum CGPA</label>
+                {% render_field form.min_cgpa class="input input-bordered w-full rounded-xl" step="0.01" %}
+            </div>
+            <div>
+                <label class="label text-sm font-medium">Max Allowed Backlogs</label>
+                {% render_field form.max_backlogs class="input input-bordered w-full rounded-xl" %}
+            </div>
+            <div>
+                <label class="label text-sm font-medium">Target Graduation Year</label>
+                {% render_field form.graduation_year class="input input-bordered w-full rounded-xl" %}
+            </div>
+            <div>
+                <label class="label text-sm font-medium">Application Deadline</label>
+                {% render_field form.deadline class="input input-bordered w-full rounded-xl" %}
+            </div>
+            <div>
+                <label class="label text-sm font-medium">Number of Openings</label>
+                {% render_field form.openings class="input input-bordered w-full rounded-xl" %}
+            </div>
+            <div>
+                <label class="label text-sm font-medium">Status</label>
+                {% render_field form.status class="select select-bordered w-full rounded-xl" %}
+            </div>
+        </div>
+
+        <label class="flex items-center gap-2 cursor-pointer text-sm font-medium">
+            {% render_field form.is_remote class="checkbox checkbox-primary checkbox-sm" %}
+            <span>Remote / Work-from-home allowed</span>
+        </label>
+
+        <div>
+            <label class="label text-sm font-medium">Required Skills (comma-separated)</label>
+            {% render_field form.skills_text class="input input-bordered w-full rounded-xl" %}
+            <p class="text-xs text-base-content/60 mt-1">{{ form.skills_text.help_text }}</p>
+        </div>
+
+        <div>
+            <label class="label text-sm font-medium">Allowed Branches</label>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 p-3 border border-base-300 rounded-xl">
+                {% for checkbox in form.allowed_branches %}
+                <label class="flex items-center gap-2 text-xs cursor-pointer">
+                    {{ checkbox.tag }} <span>{{ checkbox.choice_label }}</span>
+                </label>
+                {% endfor %}
+            </div>
+            <p class="text-xs text-base-content/60 mt-1">{{ form.allowed_branches.help_text }}</p>
+        </div>
+
+        <div>
+            <label class="label text-sm font-medium">Job Description & Responsibilities</label>
+            {% render_field form.description class="textarea textarea-bordered w-full rounded-xl" %}
+        </div>
+
+        <div class="flex justify-end gap-2">
+            <a href="{% url 'recruiter_dashboard' %}" class="btn btn-ghost rounded-xl">Cancel</a>
+            <button type="submit" class="btn rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white border-none px-8">
+                {% if is_edit %}Update Job{% else %}Publish Job{% endif %}
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}

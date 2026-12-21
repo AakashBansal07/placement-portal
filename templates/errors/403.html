@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}403 — Access Denied | CampusHire{% endblock %}
+{% block public_content %}
+<div class="min-h-screen flex items-center justify-center p-6 text-center">
+    <div class="max-w-md space-y-4">
+        <h1 class="text-4xl font-bold text-indigo-600">403</h1>
+        <h2 class="text-xl font-semibold">403 — Access Denied</h2>
+        <p class="text-sm text-base-content/70">You don't have permission to access this page with your current role.</p>
+        <a href="/" class="btn btn-sm rounded-xl bg-indigo-600 text-white border-none">Return Home</a>
+    </div>
+</div>
+{% endblock %}
+{% block content %}
+<div class="py-16 text-center max-w-md mx-auto space-y-4">
+    <h1 class="text-4xl font-bold text-indigo-600">403</h1>
+    <h2 class="text-xl font-semibold">403 — Access Denied</h2>
+    <p class="text-sm text-base-content/70">You don't have permission to access this page with your current role.</p>
+    <a href="{% url 'dashboard_redirect' %}" class="btn btn-sm rounded-xl bg-indigo-600 text-white border-none">Back to Dashboard</a>
+</div>
+{% endblock %}

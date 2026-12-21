@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+{% block public_content %}
+<div class="min-h-screen flex flex-col bg-base-100">
+    <!-- Public Navbar -->
+    <nav class="navbar max-w-7xl mx-auto px-4 lg:px-8 py-4">
+        <div class="flex-1 flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold">
+                <i data-lucide="graduation-cap" class="w-5 h-5"></i>
+            </div>
+            <span class="font-bold text-xl tracking-tight">CampusHire</span>
+        </div>
+        <div class="flex-none gap-3">
+            <button type="button" onclick="toggleTheme()" class="btn btn-ghost btn-circle btn-sm" aria-label="Toggle dark mode">
+                <i data-lucide="sun-moon" class="w-5 h-5"></i>
+            </button>
+            <a href="{% url 'login' %}" class="btn btn-ghost btn-sm rounded-xl">Log in</a>
+            <a href="{% url 'register' %}" class="uv-btn-primary uv-btn-sm">Get Started</a>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <section class="max-w-7xl mx-auto px-4 lg:px-8 py-14 lg:py-20 grid lg:grid-cols-2 gap-12 items-center">
+        <div>
+            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-semibold mb-4">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Smart Campus Recruitment Platform
+            </span>
+            <h1 class="text-4xl lg:text-5xl font-bold tracking-tight leading-tight">
+                Land your dream role with <span class="text-indigo-600">intelligent skill matching</span>.
+            </h1>
+            <p class="mt-4 text-base-content/70 text-lg max-w-xl">
+                Automated eligibility checks, explainable match scores, instant resume PDF generation, and seamless interview scheduling for students, recruiters, and placement cells.
+            </p>
+            <div class="mt-8 flex flex-wrap gap-3">
+                <a href="{% url 'register' %}?role=STUDENT" class="uv-btn-primary uv-btn-lg px-6">
+                    Join as Student
+                </a>
+                <a href="{% url 'register' %}?role=RECRUITER" class="btn btn-outline rounded-xl px-6">
+                    Hire Talent (Recruiter)
+                </a>
+            </div>
+        </div>
+        <div class="bg-base-200/70 border border-base-300 rounded-2xl p-6 shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+                <span class="font-semibold text-sm">Live Opportunities</span>
+                <span class="uv-status-pill"><span class="uv-pulse-dot"></span>Active Drive</span>
+            </div>
+            <div class="space-y-3">
+                {% for job in featured_jobs %}
+                <div class="uv-job-card p-4 flex items-center justify-between">
+                    <div>
+                        <p class="font-semibold text-sm">{{ job.title }}</p>
+                        <p class="text-xs text-base-content/60">{{ job.company.name }} • {{ job.location }}</p>
+                    </div>
+                    <span class="badge bg-indigo-50 text-indigo-700 border-indigo-200 text-xs font-semibold">
+                        {{ job.get_job_type_display }}
+                    </span>
+                </div>
+                {% empty %}
+                <p class="text-sm text-base-content/60">Run <code>python manage.py seed_demo</code> to populate jobs.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats Strip -->
+    <section class="bg-indigo-600 text-white py-10">
+        <div class="max-w-7xl mx-auto px-4 lg:px-8 grid grid-cols-3 gap-6 text-center">
+            <div>
+                <p class="text-3xl font-bold">{{ stats.students_placed|default:"120" }}+</p>
+                <p class="text-xs uppercase tracking-wider text-indigo-100 mt-1">Students Placed</p>
+            </div>
+            <div>
+                <p class="text-3xl font-bold">{{ stats.companies_count|default:"25" }}+</p>
+                <p class="text-xs uppercase tracking-wider text-indigo-100 mt-1">Partner Companies</p>
+            </div>
+            <div>
+                <p class="text-3xl font-bold">{{ stats.active_jobs|default:"40" }}+</p>
+                <p class="text-xs uppercase tracking-wider text-indigo-100 mt-1">Active Openings</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- How it works -->
+    <section class="max-w-7xl mx-auto px-4 lg:px-8 py-16">
+        <h2 class="text-2xl font-bold text-center mb-10">How It Works in 3 Steps</h2>
+        <div class="grid md:grid-cols-3 gap-6">
+            <div class="p-6 rounded-2xl border border-base-300 bg-base-100">
+                <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold mb-4">1</div>
+                <h3 class="font-semibold text-lg">Build Your Verified Profile</h3>
+                <p class="text-sm text-base-content/70 mt-2">Add CGPA, branch, skills, and projects. Generate a clean one-page PDF resume in one click.</p>
+            </div>
+            <div class="p-6 rounded-2xl border border-base-300 bg-base-100">
+                <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold mb-4">2</div>
+                <h3 class="font-semibold text-lg">Auto-Eligibility & Match Score</h3>
+                <p class="text-sm text-base-content/70 mt-2">See jobs you qualify for instantly, ranked by a transparent skill + CGPA + project match score.</p>
+            </div>
+            <div class="p-6 rounded-2xl border border-base-300 bg-base-100">
+                <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center font-bold mb-4">3</div>
+                <h3 class="font-semibold text-lg">Track Status & Interviews</h3>
+                <p class="text-sm text-base-content/70 mt-2">Follow every stage from Applied to Selected with real-time alerts and calendar invites.</p>
+            </div>
+        </div>
+    </section>
+
+    <footer class="mt-auto border-t border-base-300 py-6 text-center text-xs text-base-content/60">
+        Smart Placement & Internship Portal • Built with Django, Tailwind CSS, HTMX & DRF
+    </footer>
+</div>
+{% endblock %}

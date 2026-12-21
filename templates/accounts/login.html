@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% load widget_tweaks %}
+{% block title %}Login | CampusHire{% endblock %}
+{% block public_content %}
+<div class="min-h-screen grid lg:grid-cols-2 bg-base-100">
+    <div class="hidden lg:flex flex-col justify-between bg-indigo-600 text-white p-12">
+        <a href="{% url 'landing' %}" class="flex items-center gap-2 font-bold text-xl">
+            <i data-lucide="graduation-cap" class="w-6 h-6"></i> CampusHire
+        </a>
+        <div>
+            <h2 class="text-3xl font-bold leading-snug">Welcome back to your campus placement hub.</h2>
+            <p class="text-indigo-100 mt-3 text-sm">Demo logins: <code>admin / Admin@123</code>, <code>recruiter1 / Recruit@123</code>, <code>student1 / Student@123</code></p>
+        </div>
+        <p class="text-xs text-indigo-200">© CampusHire Placement Cell</p>
+    </div>
+
+    <div class="flex items-center justify-center p-6 sm:p-12">
+        <div class="w-full max-w-md">
+            <h1 class="text-2xl font-bold">Sign in to your account</h1>
+            <p class="text-sm text-base-content/60 mt-1">Don't have an account? <a href="{% url 'register' %}" class="text-indigo-600 font-medium">Register</a></p>
+
+            <form method="post" class="mt-6 space-y-4">
+                {% csrf_token %}
+                {% if form.non_field_errors %}
+                <div class="alert alert-error text-sm rounded-xl">{{ form.non_field_errors }}</div>
+                {% endif %}
+                <div>
+                    <label class="label text-sm font-medium">Username</label>
+                    {% render_field form.username class="input input-bordered w-full rounded-xl" placeholder="Enter username" %}
+                </div>
+                <div>
+                    <div class="flex justify-between items-center">
+                        <label class="label text-sm font-medium">Password</label>
+                        <a href="{% url 'password_reset' %}" class="text-xs text-indigo-600 hover:underline">Forgot password?</a>
+                    </div>
+                    {% render_field form.password class="input input-bordered w-full rounded-xl" placeholder="••••••••" %}
+                </div>
+                <button type="submit" class="uv-btn-primary uv-btn-lg w-full">
+                    Sign In
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

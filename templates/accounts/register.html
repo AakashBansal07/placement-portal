@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% load widget_tweaks %}
+{% block title %}Register | CampusHire{% endblock %}
+{% block public_content %}
+<div class="min-h-screen grid lg:grid-cols-2 bg-base-100">
+    <div class="hidden lg:flex flex-col justify-between bg-indigo-600 text-white p-12">
+        <a href="{% url 'landing' %}" class="flex items-center gap-2 font-bold text-xl">
+            <i data-lucide="graduation-cap" class="w-6 h-6"></i> CampusHire
+        </a>
+        <div>
+            <h2 class="text-3xl font-bold leading-snug">Create your student or recruiter account.</h2>
+            <p class="text-indigo-100 mt-3 text-sm">Students get instant match scores and resume PDFs. Recruiters can post openings after quick admin verification.</p>
+        </div>
+        <p class="text-xs text-indigo-200">© CampusHire Placement Cell</p>
+    </div>
+
+    <div class="flex items-center justify-center p-6 sm:p-12">
+        <div class="w-full max-w-md" x-data="{ role: '{{ form.role.value|default:'STUDENT' }}' }">
+            <h1 class="text-2xl font-bold">Create an account</h1>
+            <p class="text-sm text-base-content/60 mt-1">Already registered? <a href="{% url 'login' %}" class="text-indigo-600 font-medium">Sign in</a></p>
+
+            <form method="post" class="mt-6 space-y-4">
+                {% csrf_token %}
+                <div class="grid grid-cols-2 gap-3">
+                    <label @click="role = 'STUDENT'" :class="role === 'STUDENT' ? 'border-indigo-600 bg-indigo-50/60' : 'border-base-300'"
+                           class="border rounded-xl p-3 cursor-pointer flex items-center gap-2 text-sm font-medium">
+                        <input type="radio" name="role" value="STUDENT" x-model="role" class="radio radio-primary radio-sm" />
+                        Student
+                    </label>
+                    <label @click="role = 'RECRUITER'" :class="role === 'RECRUITER' ? 'border-indigo-600 bg-indigo-50/60' : 'border-base-300'"
+                           class="border rounded-xl p-3 cursor-pointer flex items-center gap-2 text-sm font-medium">
+                        <input type="radio" name="role" value="RECRUITER" x-model="role" class="radio radio-primary radio-sm" />
+                        Recruiter
+                    </label>
+                </div>
+
+                <div>
+                    <label class="label text-sm font-medium">Username</label>
+                    {% render_field form.username class="input input-bordered w-full rounded-xl" %}
+                    {% for err in form.username.errors %}<p class="text-xs text-error mt-1">{{ err }}</p>{% endfor %}
+                </div>
+                <div>
+                    <label class="label text-sm font-medium">Email</label>
+                    {% render_field form.email class="input input-bordered w-full rounded-xl" %}
+                    {% for err in form.email.errors %}<p class="text-xs text-error mt-1">{{ err }}</p>{% endfor %}
+                </div>
+
+                <div x-show="role === 'STUDENT'" class="space-y-4">
+                    <div>
+                        <label class="label text-sm font-medium">Full Name</label>
+                        {% render_field form.full_name class="input input-bordered w-full rounded-xl" %}
+                        {% for err in form.full_name.errors %}<p class="text-xs text-error mt-1">{{ err }}</p>{% endfor %}
+                    </div>
+                    <div>
+                        <label class="label text-sm font-medium">Roll Number</label>
+                        {% render_field form.roll_number class="input input-bordered w-full rounded-xl" placeholder="e.g. 2023CSE042" %}
+                        {% for err in form.roll_number.errors %}<p class="text-xs text-error mt-1">{{ err }}</p>{% endfor %}
+                    </div>
+                </div>
+
+                <div class="grid sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="label text-sm font-medium">Password</label>
+                        {% render_field form.password1 class="input input-bordered w-full rounded-xl" %}
+                        {% for err in form.password1.errors %}<p class="text-xs text-error mt-1">{{ err }}</p>{% endfor %}
+                    </div>
+                    <div>
+                        <label class="label text-sm font-medium">Confirm Password</label>
+                        {% render_field form.password2 class="input input-bordered w-full rounded-xl" %}
+                        {% for err in form.password2.errors %}<p class="text-xs text-error mt-1">{{ err }}</p>{% endfor %}
+                    </div>
+                </div>
+
+                <button type="submit" class="btn w-full rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white border-none">
+                    Create Account
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

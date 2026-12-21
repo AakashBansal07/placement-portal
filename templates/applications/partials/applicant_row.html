@@ -1,0 +1,65 @@
+<tr id="app-row-{{ app.pk }}">
+    <td>
+        <button type="button"
+                @click="drawerOpen = true; selected = {
+                    name: '{{ app.student.full_name|escapejs }}',
+                    roll: '{{ app.student.roll_number|escapejs }}',
+                    branch: '{{ app.student.branch|escapejs }}',
+                    cgpa: '{{ app.student.cgpa }}',
+                    backlogs: '{{ app.student.backlogs }}',
+                    email: '{{ app.student.user.email|escapejs }}',
+                    skills: '{% for s in app.student.skills.all %}{{ s.name }}{% if not forloop.last %}, {% endif %}{% endfor %}',
+                    cover: '{{ app.cover_note|escapejs }}',
+                    resume: '{% if app.student.resume %}{{ app.student.resume.url }}{% endif %}'
+                }"
+                class="font-semibold text-left hover:text-indigo-600 underline decoration-dotted">
+            {{ app.student.full_name }}
+        </button>
+        <div class="text-xs text-base-content/60">{{ app.student.roll_number }}</div>
+    </td>
+    <td class="text-xs">
+        <div>{{ app.student.branch }} • CGPA <strong>{{ app.student.cgpa }}</strong></div>
+        <div class="text-base-content/60">Backlogs: {{ app.student.backlogs }}</div>
+    </td>
+    <td>
+        {% include 'components/match_badge.html' with score=app.match_score %}
+    </td>
+    <td>
+        <form hx-post="{% url 'update_application_status' app.pk %}"
+              hx-target="#app-row-{{ app.pk }}"
+              hx-swap="outerHTML">
+            {% csrf_token %}
+            <select name="status" onchange="this.form.requestSubmit()" class="select select-bordered select-xs rounded-lg">
+                <option value="{{ app.status }}" selected>{{ app.get_status_display }}</option>
+                {% if app.status == 'APPLIED' %}
+                    <option value="SHORTLISTED">Shortlist</option>
+                    <option value="REJECTED">Reject</option>
+                {% elif app.status == 'SHORTLISTED' %}
+                    <option value="INTERVIEW">Move to Interview</option>
+                    <option value="REJECTED">Reject</option>
+                {% elif app.status == 'INTERVIEW' %}
+                    <option value="SELECTED">Select Candidate</option>
+                    <option value="REJECTED">Reject</option>
+                {% endif %}
+            </select>
+        </form>
+    </td>
+    <td>
+        <form hx-post="{% url 'update_application_status' app.pk %}"
+              hx-target="#app-row-{{ app.pk }}"
+              hx-swap="outerHTML"
+              class="flex items-center gap-1">
+            {% csrf_token %}
+            <input type="text" name="remarks" value="{{ app.remarks }}" placeholder="Add note..."
+                   class="input input-bordered input-xs rounded-lg w-32" />
+            <button type="submit" class="btn btn-ghost btn-xs">Save</button>
+        </form>
+    </td>
+    <td class="text-right space-x-1">
+        {% if app.status == 'SHORTLISTED' or app.status == 'INTERVIEW' %}
+        <a href="{% url 'schedule_interview' app.pk %}" class="btn btn-xs bg-indigo-600 hover:bg-indigo-700 text-white border-none rounded-lg">
+            Schedule
+        </a>
+        {% endif %}
+    </td>
+</tr>

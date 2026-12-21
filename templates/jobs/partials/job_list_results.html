@@ -1,0 +1,10 @@
+{% if page_obj.object_list %}
+<div class="grid md:grid-cols-2 xl:grid-cols-3 gap-4">
+    {% for item in page_obj %}
+        {% include 'components/job_card.html' with item=item %}
+    {% endfor %}
+</div>
+{% include 'components/pagination.html' with page_obj=page_obj %}
+{% else %}
+    {% include 'components/empty_state.html' with icon='search-x' title='No matching jobs found' message='Try adjusting your filters or toggle "Show ineligible jobs too" to explore all openings.' %}
+{% endif %}

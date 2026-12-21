@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+{% block title %}Browse Jobs & Internships | CampusHire{% endblock %}
+{% block content %}
+<div class="space-y-6">
+    <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-bold">Jobs & Internships</h1>
+            <p class="text-sm text-base-content/60">Discover verified campus roles tailored to your academic profile and skills.</p>
+        </div>
+        {% if user.is_recruiter %}
+        <a href="{% url 'job_create' %}" class="uv-btn-primary uv-btn-sm">
+            <i data-lucide="plus" class="w-4 h-4"></i> Post New Job
+        </a>
+        {% endif %}
+    </div>
+
+    <div class="grid lg:grid-cols-4 gap-6 items-start">
+        <!-- Filters Sidebar -->
+        <form hx-get="{% url 'job_list' %}?partial=1"
+              hx-target="#jobs-results"
+              hx-trigger="change, keyup delay:350ms from:input[name='q']"
+              hx-indicator="#jobs-loader"
+              class="bg-base-100 border border-base-300 rounded-xl p-5 space-y-4">
+            <div class="flex items-center justify-between">
+                <h2 class="font-semibold text-sm">Filters</h2>
+                <a href="{% url 'job_list' %}" class="text-xs text-indigo-600 hover:underline">Reset</a>
+            </div>
+
+            <div>
+                <label class="label text-xs font-medium">Keyword</label>
+                <div class="uv-search-wrapper">
+                    <input type="text" name="q" value="{{ filters.q }}" placeholder="Title, company, skill..."
+                           class="uv-search-input uv-search-sm" />
+                    <i data-lucide="search" class="uv-search-icon w-3.5 h-3.5"></i>
+                </div>
+            </div>
+
+            {% if user.is_student %}
+            <label class="flex items-center gap-2 cursor-pointer text-xs font-medium pt-1">
+                <input type="checkbox" name="show_all" value="1" {% if filters.show_all %}checked{% endif %} class="checkbox checkbox-primary checkbox-sm" />
+                <span>Show ineligible jobs too</span>
+            </label>
+            {% endif %}
+
+            <div>
+                <label class="label text-xs font-medium">Job Type</label>
+                <select name="job_type" class="select select-bordered select-sm w-full rounded-xl">
+                    <option value="">All Types</option>
+                    <option value="FULL_TIME" {% if filters.job_type == 'FULL_TIME' %}selected{% endif %}>Full-Time</option>
+                    <option value="INTERNSHIP" {% if filters.job_type == 'INTERNSHIP' %}selected{% endif %}>Internship</option>
+                </select>
+            </div>
+
+            <div>
+                <label class="label text-xs font-medium">Location</label>
+                <input type="text" name="location" value="{{ filters.location }}" placeholder="e.g. Bengaluru"
+                       class="input input-bordered input-sm w-full rounded-xl" />
+            </div>
+
+            <label class="flex items-center gap-2 cursor-pointer text-xs font-medium">
+                <input type="checkbox" name="remote" value="1" {% if filters.remote == '1' %}checked{% endif %} class="checkbox checkbox-primary checkbox-sm" />
+                <span>Remote only</span>
+            </label>
+
+            <div>
+                <label class="label text-xs font-medium">Skill</label>
+                <select name="skill" class="select select-bordered select-sm w-full rounded-xl">
+                    <option value="">Any Skill</option>
+                    {% for sk in skills %}
+                    <option value="{{ sk.name }}" {% if filters.skill == sk.name %}selected{% endif %}>{{ sk.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div>
+                <label class="label text-xs font-medium">Sort By</label>
+                <select name="sort" class="select select-bordered select-sm w-full rounded-xl">
+                    <option value="newest" {% if filters.sort == 'newest' %}selected{% endif %}>Newest First</option>
+                    {% if user.is_student %}
+                    <option value="match" {% if filters.sort == 'match' %}selected{% endif %}>Best Match Score</option>
+                    {% endif %}
+                    <option value="deadline" {% if filters.sort == 'deadline' %}selected{% endif %}>Earliest Deadline</option>
+                    <option value="salary" {% if filters.sort == 'salary' %}selected{% endif %}>Highest Package</option>
+                </select>
+            </div>
+        </form>
+
+        <!-- Results Grid -->
+        <div class="lg:col-span-3 space-y-4">
+            <div id="jobs-loader" class="htmx-indicator items-center gap-2 text-xs text-indigo-600 font-medium">
+                <span class="loading loading-spinner loading-xs"></span> Updating jobs...
+            </div>
+            <div id="jobs-results">
+                {% include 'jobs/partials/job_list_results.html' %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

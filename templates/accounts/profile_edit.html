@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+{% load widget_tweaks %}
+{% block title %}Edit Profile | CampusHire{% endblock %}
+{% block content %}
+<div class="max-w-4xl mx-auto space-y-6">
+    <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-bold">Student Profile</h1>
+            <p class="text-sm text-base-content/60">Maintain at least 80% completeness to apply for jobs.</p>
+        </div>
+        <a href="{% url 'resume_preview' %}" class="btn btn-outline btn-sm rounded-xl gap-2">
+            <i data-lucide="file-text" class="w-4 h-4"></i> Preview Resume PDF
+        </a>
+    </div>
+
+    <!-- Completeness Bar -->
+    <div class="bg-base-100 border border-base-300 rounded-xl p-5">
+        <div class="flex justify-between items-center text-sm font-medium mb-2">
+            <span>Profile Completeness</span>
+            <span class="{% if profile.completeness >= 80 %}text-emerald-600{% else %}text-amber-600{% endif %} font-bold">
+                {{ profile.completeness }}%
+            </span>
+        </div>
+        <progress class="progress {% if profile.completeness >= 80 %}progress-success{% else %}progress-warning{% endif %} w-full"
+                  value="{{ profile.completeness }}" max="100"></progress>
+    </div>
+
+    <form method="post" enctype="multipart/form-data" class="bg-base-100 border border-base-300 rounded-xl p-6 space-y-5">
+        {% csrf_token %}
+        <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+                <label class="label text-sm font-medium">Full Name</label>
+                {% render_field form.full_name class="input input-bordered w-full rounded-xl" %}
+                {% for err in form.full_name.errors %}<p class="text-xs text-error mt-1">{{ err }}</p>{% endfor %}
+            </div>
+            <div>
+                <label class="label text-sm font-medium">Roll Number</label>
+                {% render_field form.roll_number class="input input-bordered w-full rounded-xl" %}
+                {% for err in form.roll_number.errors %}<p class="text-xs text-error mt-1">{{ err }}</p>{% endfor %}
+            </div>
+            <div>
+                <label class="label text-sm font-medium">Branch</label>
+                {% render_field form.branch class="select select-bordered w-full rounded-xl" %}
+            </div>
+            <div>
+                <label class="label text-sm font-medium">Graduation Year</label>
+                {% render_field form.graduation_year class="input input-bordered w-full rounded-xl" %}
+            </div>
+            <div>
+                <label class="label text-sm font-medium">CGPA (0 - 10)</label>
+                {% render_field form.cgpa class="input input-bordered w-full rounded-xl" step="0.01" %}
+                {% for err in form.cgpa.errors %}<p class="text-xs text-error mt-1">{{ err }}</p>{% endfor %}
+            </div>
+            <div>
+                <label class="label text-sm font-medium">Active Backlogs</label>
+                {% render_field form.backlogs class="input input-bordered w-full rounded-xl" %}
+            </div>
+        </div>
+
+        <div>
+            <label class="label text-sm font-medium">Skills (comma-separated)</label>
+            {% render_field form.skills_text class="input input-bordered w-full rounded-xl" list="skills-datalist" %}
+            <datalist id="skills-datalist">
+                {% for s in all_skills %}<option value="{{ s }}">{% endfor %}
+            </datalist>
+            <p class="text-xs text-base-content/60 mt-1">{{ form.skills_text.help_text }}</p>
+        </div>
+
+        <div>
+            <label class="label text-sm font-medium">Projects</label>
+            {% render_field form.projects_text class="textarea textarea-bordered w-full rounded-xl" %}
+            <p class="text-xs text-base-content/60 mt-1">{{ form.projects_text.help_text }}</p>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+                <label class="label text-sm font-medium">LinkedIn URL</label>
+                {% render_field form.linkedin_url class="input input-bordered w-full rounded-xl" %}
+            </div>
+            <div>
+                <label class="label text-sm font-medium">GitHub URL</label>
+                {% render_field form.github_url class="input input-bordered w-full rounded-xl" %}
+            </div>
+        </div>
+
+        <div>
+            <label class="label text-sm font-medium">Bio / Career Summary</label>
+            {% render_field form.bio class="textarea textarea-bordered w-full rounded-xl" rows="3" %}
+        </div>
+
+        <div>
+            <label class="label text-sm font-medium">Upload Resume (PDF only, max 5 MB)</label>
+            {% render_field form.resume class="file-input file-input-bordered w-full rounded-xl" accept=".pdf" %}
+            {% if profile.resume %}
+            <p class="text-xs text-emerald-600 mt-1">Current file: <a href="{{ profile.resume.url }}" target="_blank" class="underline">{{ profile.resume.name }}</a></p>
+            {% endif %}
+            {% for err in form.resume.errors %}<p class="text-xs text-error mt-1">{{ err }}</p>{% endfor %}
+        </div>
+
+        <div class="flex justify-end">
+            <button type="submit" class="btn rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white border-none px-8">
+                Save Profile
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}
